@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Depends, HTTPException, Query
+from fastapi import FastAPI, Depends, HTTPException, Query\nfrom fastapi.staticfiles import StaticFiles\nfrom pathlib import Path
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 from sqlalchemy import select
@@ -136,3 +136,5 @@ def audit_chain(limit: int = Query(100, ge=1, le=500), db: Session = Depends(get
 @app.get("/audit/verify")
 def audit_verify(db: Session = Depends(get_db), _actor=Depends(require_role("auditor"))):
     return verify_chain(db)
+
+app.mount("/", StaticFiles(directory=str(Path(__file__).parent / "web"), html=True), name="web")
