@@ -1,4 +1,6 @@
-from fastapi import FastAPI, Depends, HTTPException, Query\nfrom fastapi.staticfiles import StaticFiles\nfrom pathlib import Path
+from fastapi import FastAPI, Depends, HTTPException, Query
+from fastapi.staticfiles import StaticFiles
+from pathlib import Path
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 from sqlalchemy import select
