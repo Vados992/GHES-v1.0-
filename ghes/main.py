@@ -5,7 +5,7 @@ from .config import settings
 from .db import Base, engine, get_db
 from .models import EvidenceRecord, Appraisal, AuditEvent
 from .schemas import EvidenceCreate, EvidenceOut, AppraisalCreate
-from .connectors import crossref, europe_pmc, pubmed
+from .connectors import crossref, europe_pmc, pubmed, clinical_trials, openalex
 
 Base.metadata.create_all(bind=engine)
 app = FastAPI(title="GHES Evidence API", version="1.0.0", description="Evidence registry and transparent appraisal API. Not a diagnostic system.")
@@ -45,7 +45,7 @@ def create_appraisal(payload: AppraisalCreate, db: Session = Depends(get_db)):
 
 @app.get("/connectors/{provider}/search")
 async def connector_search(provider: str, q: str = Query(min_length=2), limit: int = Query(10, ge=1, le=100)):
-    providers = {"pubmed": pubmed.search_pubmed, "europe-pmc": europe_pmc.search_europe_pmc, "crossref": crossref.search_crossref}
+    providers = {"pubmed": pubmed.search_pubmed, "europe-pmc": europe_pmc.search_europe_pmc, "crossref": crossref.search_crossref, "clinical-trials": clinical_trials.search_clinical_trials, "openalex": openalex.search_openalex}
     if provider not in providers:
         raise HTTPException(404, "Connector not supported")
     try:
