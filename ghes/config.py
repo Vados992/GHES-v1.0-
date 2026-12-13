@@ -5,6 +5,7 @@ class Settings(BaseSettings):
     env: str = "development"
     database_url: str = "sqlite:///./ghes.db"
     api_key: str = "development-only-change-me"
+    api_keys_json: str = ""
     request_timeout: float = 20.0
 
 settings = Settings()
