@@ -15,8 +15,13 @@ class AuditChainEntry(Base):
     entry_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
 
+def _timestamp_text(value):
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=timezone.utc)
+    return value.astimezone(timezone.utc).isoformat()
+
 def _digest(previous_hash, event_type, actor, created_at, payload_json):
-    raw = "|".join([previous_hash, event_type, actor, created_at.isoformat(), payload_json])
+    raw = "|".join([previous_hash, event_type, actor, _timestamp_text(created_at), payload_json])
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
 def append_event(db, event_type: str, actor: str, payload: dict):
