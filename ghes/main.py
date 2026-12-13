@@ -76,7 +76,10 @@ def list_evidence(q: str | None = None, limit: int = Query(50, ge=1, le=200), db
 def create_appraisal(payload: AppraisalCreate, db: Session = Depends(get_db), actor=Depends(require_role("reviewer"))):
     if not db.get(EvidenceRecord, payload.evidence_id):
         raise HTTPException(404, "Evidence record not found")
-    errors = validate_appraisal(payload.framework, payload.domains)
+    try:
+        errors = validate_appraisal(payload.framework, payload.domains)
+    except KeyError:
+        raise HTTPException(422, "Unsupported appraisal framework")
     if errors:
         raise HTTPException(422, {"validation_errors": errors})
     item = Appraisal(**payload.model_dump())
