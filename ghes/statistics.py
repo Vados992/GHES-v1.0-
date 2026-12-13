@@ -33,6 +33,9 @@ def pool_effects(studies: list[dict], model: Literal["fixed", "random"] = "rando
         raise ValueError("At least two studies are required")
     if model not in ("fixed", "random"):
         raise ValueError("model must be fixed or random")
+    measures = {s.get("measure", "unspecified") for s in studies}
+    if len(measures) != 1:
+        raise ValueError("All studies must use the same effect measure")
     for s in studies:
         if not math.isfinite(float(s["effect"])) or not math.isfinite(float(s["variance"])) or float(s["variance"]) <= 0:
             raise ValueError("Effects must be finite and variances positive")
