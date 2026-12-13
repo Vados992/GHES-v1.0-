@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GHES Evidence Workspace</title>
+<style>
+:root{font-family:Inter,system-ui,sans-serif;color:#17212b;background:#f4f6f8}body{margin:0}header{background:#152638;color:white;padding:22px max(20px,calc((100% - 1100px)/2))}main{max-width:1100px;margin:24px auto;padding:0 18px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}.card{background:white;border:1px solid #dce3e9;border-radius:12px;padding:18px}label{display:block;font-size:13px;font-weight:600;margin:12px 0 5px}input,textarea,select{width:100%;box-sizing:border-box;padding:10px;border:1px solid #bdc8d2;border-radius:7px;font:inherit}button{margin-top:12px;background:#1e5b83;color:white;border:0;border-radius:7px;padding:10px 14px;cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f1f4f6;padding:12px;border-radius:7px;max-height:300px;overflow:auto}.muted{color:#5d6a75;font-size:13px}.notice{border-left:4px solid #b7791f;padding:10px;background:#fff8e8}
+</style></head>
+<body><header><h1>GHES Evidence Workspace</h1><div>Evidence registry · appraisal · reproducible synthesis</div></header>
+<main>
+<p class="notice">GHES evaluates evidence, not a predetermined position. Machine-generated outputs are screening aids and require qualified human review.</p>
+<div class="card"><label for="key">API key (optional in local development)</label><input id="key" type="password" autocomplete="off" placeholder="Enter API key for configured role"><button onclick="saveKey()">Use key for this session</button><span class="muted">Key is kept only in this browser session.</span></div>
+<div class="grid">
+<section class="card"><h2>Evidence search</h2><label>Title query</label><input id="q" placeholder="Search registered records"><button onclick="searchEvidence()">Search register</button><label>Connector</label><select id="provider"><option>pubmed</option><option>europe-pmc</option><option>crossref</option><option>clinical-trials</option><option>openalex</option></select><label>Search terms</label><input id="terms" placeholder="Research topic"><button onclick="searchConnector()">Search source</button></section>
+<section class="card"><h2>Statistical synthesis</h2><p class="muted">Submit aggregate effects and variances from comparable studies.</p><label>Model</label><select id="model"><option value="random">Random effects</option><option value="fixed">Fixed effect</option></select><label>Studies JSON</label><textarea id="studies" rows="6">[{"study_id":"study-1","effect":0.2,"variance":0.04,"measure":"MD"},{"study_id":"study-2","effect":0.1,"variance":0.05,"measure":"MD"}]</textarea><button onclick="runMeta()">Run meta-analysis</button></section>
+<section class="card"><h2>Contradiction screening</h2><p class="muted">Flags candidate disagreements from population, outcome, timepoint and reported-direction metadata.</p><button onclick="scan()">Scan registered records</button><h2>Audit integrity</h2><button onclick="verify()">Verify hash chain</button></section>
+</div><section class="card" style="margin-top:16px"><h2>Output</h2><pre id="output">Ready. Connect to the GHES API.</pre></section>
+</main>
+<script>
+const out=document.getElementById('output');let apiKey='';
+function saveKey(){apiKey=document.getElementById('key').value;out.textContent='API key set for this tab session.'}
+async function request(path,options={}){const headers={'Content-Type':'application/json',...(options.headers||{})};if(apiKey)headers['X-API-Key']=apiKey;const r=await fetch(path,{...options,headers});const t=await r.text();let data;try{data=JSON.parse(t)}catch{data=t}if(!r.ok)throw new Error(typeof data==='string'?data:JSON.stringify(data));return data}
+async function show(p){try{out.textContent=JSON.stringify(await p,null,2)}catch(e){out.textContent='ERROR: '+e.message}}
+function searchEvidence(){show(request('/evidence?q='+encodeURIComponent(document.getElementById('q').value)))}
+function searchConnector(){show(request('/connectors/'+document.getElementById('provider').value+'/search?q='+encodeURIComponent(document.getElementById('terms').value)))}
+function runMeta(){let studies;try{studies=JSON.parse(document.getElementById('studies').value)}catch(e){out.textContent='Invalid JSON: '+e.message;return}show(request('/statistics/meta-analysis',{method:'POST',body:JSON.stringify({model:document.getElementById('model').value,studies})}))}
+function scan(){show(request('/contradictions/scan',{method:'POST'}))}
+function verify(){show(request('/audit/verify'))}
+</script></body></html>
