@@ -61,7 +61,7 @@ GHES must distinguish empirical findings, causal inference, clinical diagnosis, 
 
 ## Not yet production-ready
 
-The application and all connectors must pass live execution, integration, security, and reproducibility tests before production use. A user-facing frontend, formal migrations, full account lifecycle, independent auditor organization/process, external expert validation, and deployment hardening remain outstanding.
+The application and all connectors must pass live execution, integration, security, and reproducibility tests before production use. A basic browser workspace is included. Formal migrations, full account lifecycle, independent auditor organization/process, external expert validation, and deployment hardening remain outstanding.
 
 ## Author
 
